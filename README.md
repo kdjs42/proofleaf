@@ -31,6 +31,11 @@ python3 build.py main.tex
 
 ## 授权范围
 
-模板代码的许可证尚未确定。当前公开供查阅，尚未授予通用开源许可。另有明确许可的材料按各自条款使用。
+Proofleaf 的核心模板、编译脚本、排版规范及原创示例采用 [MIT 许可证](LICENSE)，版权归 kdjs42 所有。允许商用、修改和再分发。复制或分发模板的全部或实质性部分时，请保留版权及许可声明。
 
-数学样章及其正文源文件单独采用 [CC BY-NC-SA 4.0](examples/math/SOURCE.md)，使用时须遵守署名、非商业性使用和相同方式共享条款。模板本身不依赖这份样章。字体由 TeX 发行版提供，遵循各自许可。
+使用模板排版的原创文档可以自行选择许可。普通成品 PDF 无须注明 Proofleaf，也无须公开源文件。文档中引用的第三方材料仍须遵守各自的许可。
+
+### 单独授权的材料
+
+- `examples/math/` 下的《生成函数与组合计数》改编自 Peter Shor 的 MIT OpenCourseWare 讲义。该样章的 PDF 和正文源文件采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)，须遵守署名、非商业性使用和相同方式共享条款。详见[来源与改编说明](examples/math/SOURCE.md)。模板可独立于该样章使用。
+- 第三方字体遵循各自的许可。
