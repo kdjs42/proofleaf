@@ -1,0 +1,28 @@
+\Chapter{离散傅里叶变换}
+\Topic{从采样序列读出频率}
+对实值信号等间隔采样，得到 $N$ 个样本。计算离散傅里叶变换后，频谱的横轴通常先用整数 $k$ 表示。要读出实际频率，需要知道采样频率 $f_s$。
+\Subtopic{读谱步骤}
+\begin{StepsList}
+\item 计算频率间隔。若直接对这 $N$ 个样本做 $N$ 点变换，相邻频点的间隔为
+\begin{equation}
+ \Delta f=\frac{f_s}{N}.
+\end{equation}
+\item 判断频点属于哪一段。以偶数 $N$ 为例，若把频率表示在 $(-f_s/2,f_s/2]$ 内，可以按下列两种情况换算。
+\begin{StepsList}
+\item 当 $0\leq k\leq N/2$ 时，取 $f_k=k\Delta f$。
+\item 当 $N/2<k<N$ 时，取 $f_k=(k-N)\Delta f$。这一步将频谱后半段移到负频率一侧，同时保留各频点之间的间隔。
+\end{StepsList}
+\item 核对共轭对称性。对于实值序列，若 $1\leq k<N/2$，则 $X[k]=X^*[N-k]$。
+\end{StepsList}
+\Subtopic{容易混淆的情形}
+\begin{PointsList}
+\item 频点编号从 $0$ 开始。如果表格第一行存放直流分量，第十行对应的编号就是 $9$。
+\item 在序列末尾补零可以让频谱曲线更细密。若原始观测时长不变，仅靠补零无法提高区分两个相近频率的能力。
+\item 对于偶数 $N$，奈奎斯特频点只出现一次。
+\end{PointsList}
+\exerciseblock[频点换算]{设 $f_s=8000\,\mathrm{Hz}$，取 $N=256$。某实值序列在第 $24$ 点与第 $232$ 点出现一对谱峰。
+\begin{Subquestions}
+\item 求频率间隔，并分别写出两处谱峰对应的频率。
+\item 末尾补入 $256$ 个零后做 $512$ 点变换。这两个频率对应的编号分别是多少？
+\end{Subquestions}}
+\hint{核对}{间隔为 $31.25\,\mathrm{Hz}$。频率为 $750\,\mathrm{Hz}$ 和 $-750\,\mathrm{Hz}$，补零后编号为 $48$ 和 $464$。}

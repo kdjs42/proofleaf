@@ -1,0 +1,18 @@
+\input{proofleaf}
+\SetTitle{讲义标题}
+\NumberByChapter{.}
+\ShowContents
+% \SetSubtitle{副标题}
+% \SetAuthor{署名}
+% \SetDate{日期}
+% \ShowCover
+\begin{document}
+\StartDocument
+\Chapter{章标题}
+\Topic{节标题}
+\definitionblock[时间常数]{设 $\tau>0$，指数衰减信号满足
+\begin{equation}\label{decay}
+ x(t)=x(0)\expE{-t/\tau}.
+\end{equation}}
+由\EqRef{decay}可知，经过一个时间常数，信号衰减到初值的 $1/\mathrm e$。
+\end{document}

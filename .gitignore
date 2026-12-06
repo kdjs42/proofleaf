@@ -1,0 +1,11 @@
+*
+!*/
+!*.tex
+!*.md
+!*.py
+!LICENSE
+!.gitignore
+!examples/math/showcase.pdf
+!examples/dsp/showcase.pdf
+**/__pycache__/
+**/.git/

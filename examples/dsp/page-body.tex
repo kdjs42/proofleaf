@@ -1,0 +1,63 @@
+\Chapter{有限长序列的频谱}
+\Topic{滑动平均滤波器}
+设输入序列为 $x[n]$，将当前样本和之前的 $M-1$ 个样本等权平均，得到输出
+\[
+ y[n]=\frac{1}{M}\SumM x[n-k].
+\]
+其中 $M$ 为正整数。每个输入样本的权重都是 $1/M$，所以常量输入经过滤波后保持不变。对变化较快的输入，窗口内的正负分量可能相互抵消。
+\Subtopic{频率响应}
+把输入取为复指数 $x[n]=\expE{\mathrm j\omega n}$，代入上式并提出与 $k$ 无关的因子。对 $\omega\notin 2\pi\mathbb Z$，用等比数列求和可得
+\begin{equation}\label{response}
+\begin{Derivation}
+ H(\omega)&=\frac{1}{M}\SumM\expE{-\mathrm j\omega k}\\
+ &=\frac{1-\expE{-\mathrm j M\omega}}{M(1-\expE{-\mathrm j\omega})}\\
+ &=\expE{-\mathrm j(M-1)\omega/2}\frac{\sin(M\omega/2)}{M\sin(\omega/2)}.
+\end{Derivation}
+\end{equation}
+在 $\omega=0$ 处，最后一行的分子与分母同时为零。回到第一行，求和中的每一项都等于 $1$，所以 $H(0)=1$。
+\Subtopic{零点与延迟}
+由\EqRef{response}可知，若 $M>1$，在一个周期 $0\leq\omega<2\pi$ 内，非直流零点为
+\[
+ \omega_r=\frac{2\pi r}{M},\enspace r=1,\ldots,M-1.
+\]
+正弦之比是实数。在其符号保持不变且非零的区间，群延迟为 $(M-1)/2$ 个采样周期。若 $M$ 为偶数，这个延迟为半整数。
+\begingroup\ifMoveExample\KeepStatementtrue\fi
+\problem[消除工频干扰]{采样频率为 $1000\,\mathrm{Hz}$。输入由直流分量、$10\,\mathrm{Hz}$ 的有用信号和 $50\,\mathrm{Hz}$ 的干扰组成。求能完全消除该干扰的最短滑动平均窗口，并计算有用信号的幅度变化与延迟。假设滤波器已进入稳态。
+\par\smallskip\lab{解答}先把干扰频率换算为数字角频率。要使它恰好落在零点上，必须有
+\begin{equation}\label{window}
+ \frac{2\pi\cdot50}{1000}=\frac{2\pi r}{M},\enspace M=20r.
+\end{equation}
+取最小正整数 $r=1$，得到 $M=20$。此时窗口长度正好覆盖干扰的一个周期，等间隔采得的正弦分量相加为零。
+\par\smallskip 再看有用信号。将 $\omega=\pi/50$ 代入\EqRef{response}，得到
+\begin{equation}\label{gain}
+ |H(\pi/50)|=\frac{\sin(\pi/5)}{20\sin(\pi/100)}\approx0.936.
+\end{equation}
+因此有用信号的幅度下降约 $6.4\%$。在该频率附近，正弦之比为正，延迟为 $9.5$ 个采样周期，即 $9.5\,\mathrm{ms}$。直流分量保持不变。}
+\endgroup
+\hint{检查}{\EqRef{window}只保证指定频率处的增益为零。若干扰频率偏离 $50\,\mathrm{Hz}$，仍会有残余分量。}
+\Topic{从频谱计算能量}
+\EqRef{gain}给出了单个频率的幅度变化。如果输入包含多个频率，还可以从整个频谱计算一段序列的总能量。先固定离散傅里叶变换的归一化方式。
+\definitionblock[变换约定]{对长度为 $N$ 的复序列，取正变换和逆变换为
+\begin{equation}\label{pair}
+\begin{Derivation}
+ X[k]&=\sum_{n=0}^{N-1}x[n]\expE{-\mathrm j2\pi kn/N},\\
+ x[n]&=\frac1N\sum_{k=0}^{N-1}X[k]\expE{\mathrm j2\pi kn/N}.
+\end{Derivation}
+\end{equation}
+两个下标均从 $0$ 取到 $N-1$。记 $x^*[n]$ 为 $x[n]$ 的复共轭。}
+\Subtopic{复指数的正交性}
+当 $0\le n,m<N$ 时，若 $n=m$，下面求和中的每一项均为 $1$。若 $n\ne m$，则公比是非平凡的 $N$ 次单位根，求和为零。于是
+\begin{equation}\label{orth}
+ \sum_{k=0}^{N-1}\expE{\mathrm j2\pi k(n-m)/N}
+ =\begin{cases}N,&n=m,\\0,&n\ne m.\end{cases}
+\end{equation}
+\Subtopic{能量等式的推导}
+将时域能量记为 $E$。把\EqRef{pair}中的逆变换分别代入 $x[n]$ 与 $x^*[n]$，交换有限求和的次序，再用\EqRef{orth}消去交叉项。
+\input{energy}
+\EqRef{energy}中的 $1/N$ 取决于归一化约定。若正、逆变换均带 $1/\sqrt N$，两侧平方和相等。
+\Topic{用简单序列核对结果}
+\begin{StepsList}
+\item 取单位脉冲 $x[0]=1$，其余样本为零。所有频点的谱值都等于 $1$，频域平方和为 $N$，除以 $N$ 后恰好等于时域能量 $1$。
+\item 取常量序列 $x[n]=a$。此时仅直流频点可能非零，$X[0]=Na$。代入\EqRef{energy}得到 $E=N|a|^2$，与逐点求和一致。
+\end{StepsList}
+\hint{注意}{对实序列只保存单边频谱时，需计入被省略的负频率分量。直流分量以及偶数长度序列的奈奎斯特频点都只计一次。}

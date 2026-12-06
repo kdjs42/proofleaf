@@ -1,0 +1,49 @@
+\Chapter{滑动平均的计算与验证}
+\Topic{窗口每次向前移动一步}
+设输入有 $N$ 个样本，窗口长度为 $M$，且 $1\le M\le N$。相邻两个窗口共享 $M-1$ 个样本。记窗口内的和为 $S[n]$，只需减去移出窗口的样本，再加上新样本。
+\begin{equation}\label{update}
+ S[n]=S[n-1]-x[n-M]+x[n],\enspace M\le n<N.
+\end{equation}
+\begin{Pseudo}[逐点更新窗口和]\label{rolling}
+\Inputs{实序列 $x[0],\ldots,x[N-1]$，窗口长度 $M$}
+\Outputs{仅含完整窗口的平均值序列 $v$}
+\begin{Steps}
+\State $s\gets0$
+\For{$k=0,\ldots,M-1$}
+ \State $s\gets s+x[k]$
+\EndFor
+\State $v[0]\gets s/M$ \Comment{第一个完整窗口}
+\For{$n=M,\ldots,N-1$}
+ \State $s\gets s-x[n-M]+x[n]$\LineLabel{slide}\Comment{更新窗口和}
+ \State $v[n-M+1]\gets s/M$
+\EndFor
+\State \Return $v$
+\end{Steps}
+\end{Pseudo}
+\AlgorithmRef{rolling}的\LineRef{slide}使用\EqRef{update}。初始化需要 $O(M)$ 次运算，随后每次滑动只做常数次运算，因此总时间为 $O(N)$。
+\Topic{用 Python 实现}
+\begin{CodeBlock}[只输出完整窗口]\label{pythonmean}
+\lstinputlisting[language=Python]{moving.py}
+\end{CodeBlock}
+\CodeRef{pythonmean}返回 $N-M+1$ 个数。第一个输出对应原序列的时刻 $M-1$。若要把输出与输入画在同一条时间轴上，需保留这一偏移。
+\clearpage
+\Topic{怎样判断滤波器是否正常工作}
+先选能直接算出答案的输入，再核对输出长度与每个样本。下列检查均采用完整窗口，不在序列两端补零。
+\begin{CodeSnippet}
+\begin{lstlisting}[language=Python]
+assert moving_mean([3, 3, 3, 3, 3], 4) == [3, 3]
+assert moving_mean([1, -1, 1, -1], 4) == [0]
+assert moving_mean([1, 2, 3, 4, 5], 4) == [2.5, 3.5]
+\end{lstlisting}
+\end{CodeSnippet}
+第一项检查直流增益，第二项检查\TabRef{tab:gain}中 $\omega=\pi$ 的零点，第三项检查窗口是否恰好移动一个样本。若最后一项失败，可以逐步查看\code{total} 的值，应依次得到 $10$ 和 $14$。
+\Subtopic{从单频测试到混合信号}
+\theoremblock[整周期平均]{若离散序列以 $P$ 为周期，且一个周期内的样本和为零，则任意长度为 $qP$ 的完整窗口平均值均为零，其中 $q$ 为正整数。}
+\lab{证明}将窗口分成 $q$ 段，每段恰含连续的 $P$ 个样本。无论起点在哪里，每段都是一个周期的循环移位，样本和保持为零。各段相加后再除以窗口长度，结果仍为零。
+\exerciseblock{设采样频率为 $1000\,\mathrm{Hz}$，输入由常量 $2$ 和一个幅度为 $3$ 的 $50\,\mathrm{Hz}$ 正弦分量组成，初相任意。取 $100$ 个样本。
+\begin{Subquestions}
+\item 用长度为 $20$ 的窗口，输出有多少个样本？各样本的值是多少？
+\item 把窗口长度改为 $40$，输出长度和值如何变化？
+\end{Subquestions}}
+\lab{解答}由\EqRef{window}，一个周期恰有 $20$ 个样本，正弦分量在一个周期内的和为零。两个窗口长度都覆盖整数个周期，因而输出均为常量 $2$。按\CodeRef{pythonmean}的长度约定，分别得到 $81$ 个和 $61$ 个样本。
+\hint{数值检查}{浮点计算可能留下很小的残差。检验正弦分量是否被消去时，可将输出与理论值之差的绝对值同容差比较。}

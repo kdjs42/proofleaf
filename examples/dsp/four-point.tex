@@ -1,0 +1,16 @@
+\Chapter{四点平均能消去哪种信号}
+\Topic{从四个样本看抵消}
+把相邻四个样本相加再除以四，就得到一个简单的平滑滤波器。若输入是常量，平均后数值不变。若输入正负交替且幅度相等，每四项之和恰好为零。介于两者之间的正弦分量会保留多少？
+\begin{equation}\label{four}
+ y[n]=\frac{x[n]+x[n-1]+x[n-2]+x[n-3]}{4}.
+\end{equation}
+把 $x[n]=\expE{\mathrm j\omega n}$ 代入\EqRef{four}，提出公共因子 $x[n]$，便得到频率响应。将首尾两项配对，再将中间两项配对，可得
+\begin{equation}\label{eq:response}\begin{Derivation}
+ H(\expE{\mathrm j\omega})&=\tfrac14\bigl(1+\expE{-\mathrm j\omega}+\expE{-\mathrm j2\omega}+\expE{-\mathrm j3\omega}\bigr)\\
+ &=\tfrac12\expE{-\mathrm j3\omega/2}\bigl(\cos(3\omega/2)+\cos(\omega/2)\bigr)\\
+ &=\expE{-\mathrm j3\omega/2}\cos\omega\cos(\omega/2).
+\end{Derivation}\end{equation}
+\Topic{幅度随频率的变化}
+复指数因子的模长为 $1$，所以只需画出两个余弦乘积的绝对值。横坐标为归一化角频率，横坐标 $1$ 对应采样频率的一半。
+\input{objects}
+\hint{读图}{若采样频率为 $1000\,\mathrm{Hz}$，第一个正频率零点就在 $250\,\mathrm{Hz}$。要消除 $50\,\mathrm{Hz}$ 的干扰，需要重新选择窗口长度。}

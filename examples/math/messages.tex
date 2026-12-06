@@ -1,0 +1,53 @@
+\Chapter{从点划消息到斐波那契数}
+\Topic{允许任意多个部件}
+若每个部件都来自同一类 $\mathcal A$，按次序选取恰好 $k$ 个部件，生成函数就是 $A(x)^k$。例如，连续掷四次六面骰子，点数和为 $n$ 的结果数为 $\cf n(x+\cdots+x^6)^4$。
+\theoremblock[序列构造]{若每个部件的大小都为正，允许长度任意的有限有序序列，包括空序列，则其生成函数为
+\begin{equation}\label{seq}
+ S(x)=\sum_{k=0}^{\infty}A(x)^k=\frac1{1-A(x)}.
+\end{equation}}
+\prooftext 按部件个数分类。空序列贡献常数 $1$。因为每个部件至少占一个单位，计算 $\cf n S(x)$ 时只需考虑 $k\le n$，所以每个系数都由有限项决定。再将等比和乘以 $1-A(x)$ 即得结论。
+\hint{条件为何重要}{若允许任意插入大小为零的部件，同一总大小可能对应无穷多条序列。二进制串的每个字符都占一个位置，取 $A(x)=2x$，便恢复\EqRef{binary}。}
+\Topic{两种时长的符号}
+\problem[发送消息]{点占一个时间单位，划占两个时间单位。符号之间没有额外间隔。恰好用时 $n$ 的不同消息有多少条？}
+\answer 记消息数为 $f_n$。单个符号的生成函数为 $x+x^2$。应用\EqRef{seq}得到
+\begin{equation}\label{fib}
+ F(x)=\sum_{n\ge0}f_nx^n=\frac1{1-x-x^2}.
+\end{equation}
+也可以看最后一个符号。删去末尾的点，得到用时 $n-1$ 的消息。删去末尾的划，得到用时 $n-2$ 的消息。两个操作均可逆，所以
+\[
+ f_0=f_1=1,\enspace f_n=f_{n-1}+f_{n-2}\quad(n\ge2).
+\]
+\begin{center}\captionsetup{type=table,position=top}\caption{按用时统计消息数}
+\begin{tabular*}{.86\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}\toprule
+$n$&0&1&2&3&4&5&6&7&8\\\midrule
+$f_n$&1&1&2&3&5&8&13&21&34\\\bottomrule\end{tabular*}\end{center}
+本文沿用原讲义的下标。若用 $F_0=0,F_1=1$ 定义通常的斐波那契数，则 $f_n=F_{n+1}$。空消息对应 $f_0=1$。
+\nextleaf
+\Topic{用部分分式求通项}
+递推关系可以依次算出所有项。若想直接看出增长速度，可以将\EqRef{fib}拆成两个等比级数。取
+\[
+ \alpha=\frac{1+\sqrt5}{2},\enspace \beta=\frac{1-\sqrt5}{2}.
+\]
+由于 $\alpha+\beta=1$ 且 $\alpha\beta=-1$，分母可写成 $(1-\alpha x)(1-\beta x)$。这里 $\alpha$ 和 $\beta$ 是特征方程 $t^2-t-1=0$ 的根，分母关于 $x$ 的零点是它们的倒数。
+\Subtopic{分解后逐项比较}
+先设 $F(x)=A/(1-\alpha x)+B/(1-\beta x)$。通分后比较常数项和一次项，得到
+\[
+ A+B=1,\enspace A\beta+B\alpha=0.
+\]
+解出 $A=\alpha/\sqrt5$ 和 $B=-\beta/\sqrt5$。逐步展开便有
+\begin{equation}\begin{Derivation}
+ F(x)&=\frac1{\sqrt5}\left(\frac{\alpha}{1-\alpha x}-\frac{\beta}{1-\beta x}\right)\\
+ &=\frac1{\sqrt5}\left(\sum_{n\ge0}\alpha^{n+1}x^n-\sum_{n\ge0}\beta^{n+1}x^n\right)\\
+ &=\sum_{n\ge0}\frac{\alpha^{n+1}-\beta^{n+1}}{\sqrt5}x^n.
+\end{Derivation}\end{equation}
+\theoremblock[消息数的闭式]{对任意非负整数 $n$，
+\begin{equation}\label{binet}
+ f_n=\frac{\alpha^{n+1}-\beta^{n+1}}{\sqrt5}.
+\end{equation}}
+\Subtopic{为什么四舍五入就够了}
+尽管闭式中出现了无理数，两个幂次项合起来恰好给出整数。又因为 $|\beta|<1$，舍去第二项产生的绝对误差满足
+\[
+ \left|f_n-\frac{\alpha^{n+1}}{\sqrt5}\right|
+ =\frac{|\beta|^{n+1}}{\sqrt5}<\frac12.
+\]
+因此，在精确算术下，将 $\alpha^{n+1}/\sqrt5$ 舍入到最近整数就得到 $f_n$。实际用浮点数计算很大的幂时，数值误差可能超过这一界限。若要求精确整数，可直接用整数递推。

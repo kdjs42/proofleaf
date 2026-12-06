@@ -1,0 +1,92 @@
+\Chapter{杨辉三角中的斜线和}
+\Topic{给两类选择分别计数}
+在杨辉三角中，从零开始给行和列编号。第 $r$ 行第 $b$ 列是 $\binom rb$。令 $a=r-b$，用 $x$ 记录 $a$，用 $y$ 记录 $b$，就能把整张三角形装进一个二元生成函数。
+\begin{equation}\label{two}\begin{Derivation}
+ G(x,y)&=\sum_{a,b\ge0}\binom{a+b}{b}x^ay^b\\
+ &=\sum_{r\ge0}\sum_{b=0}^{r}\binom rb x^{r-b}y^b\\
+ &=\sum_{r\ge0}(x+y)^r=\frac1{1-x-y}.
+\end{Derivation}\end{equation}
+沿整行求和只需令 $x=y=t$，这样同一行里的每一项都带 $t^r$。若希望沿别的方向求和，可以改变两个变量的权重。
+\Topic{让一条斜线上的项具有相同次数}
+\begin{center}\captionsetup{type=figure}
+\begin{tikzpicture}[x=.86cm,y=.53cm]
+\foreach \r in {0,...,8}{
+\node[gray] at (-5,-\r){\small $\r$};
+}
+\node at (0.0,0){1};
+\node at (-0.5,-1){1};
+\node at (0.5,-1){1};
+\node at (-1.0,-2){1};
+\node at (0.0,-2){2};
+\node at (1.0,-2){1};
+\node at (-1.5,-3){1};
+\node at (-0.5,-3){3};
+\node at (0.5,-3){3};
+\node at (1.5,-3){1};
+\node at (-2.0,-4){1};
+\node at (-1.0,-4){4};
+\node at (0.0,-4){6};
+\node at (1.0,-4){4};
+\node[draw,circle,minimum size=4.8mm,inner sep=0pt,font=\bfseries] at (2.0,-4){1};
+\node at (-2.5,-5){1};
+\node at (-1.5,-5){5};
+\node at (-0.5,-5){10};
+\node[draw,circle,minimum size=4.8mm,inner sep=0pt,font=\bfseries] at (0.5,-5){10};
+\node at (1.5,-5){5};
+\node at (2.5,-5){1};
+\node at (-3.0,-6){1};
+\node at (-2.0,-6){6};
+\node[draw,circle,minimum size=4.8mm,inner sep=0pt,font=\bfseries] at (-1.0,-6){15};
+\node at (0.0,-6){20};
+\node at (1.0,-6){15};
+\node at (2.0,-6){6};
+\node at (3.0,-6){1};
+\node at (-3.5,-7){1};
+\node[draw,circle,minimum size=4.8mm,inner sep=0pt,font=\bfseries] at (-2.5,-7){7};
+\node at (-1.5,-7){21};
+\node at (-0.5,-7){35};
+\node at (0.5,-7){35};
+\node at (1.5,-7){21};
+\node at (2.5,-7){7};
+\node at (3.5,-7){1};
+\node[draw,circle,minimum size=4.8mm,inner sep=0pt,font=\bfseries] at (-4.0,-8){1};
+\node at (-3.0,-8){8};
+\node at (-2.0,-8){28};
+\node at (-1.0,-8){56};
+\node at (0.0,-8){70};
+\node at (1.0,-8){56};
+\node at (2.0,-8){28};
+\node at (3.0,-8){8};
+\node at (4.0,-8){1};
+\node[gray] at (-5,.9){\small 行};
+\end{tikzpicture}\par\caption{圈出的各项满足 $r+b=8$，从上到下依次为 $1,10,15,7,1$。}\label{pascal}\end{center}
+\FigRef{pascal}中的五个数相加为 $34$。由于 $r=a+b$，条件可改写成 $a+2b=8$。这提示我们令 $x=t$、$y=t^2$，使每一项的次数正好等于 $a+2b$。
+\[
+ G(t,t^2)=\frac1{1-t-t^2}=F(t).
+\]
+右侧恰好是\EqRef{fib}中的消息生成函数。现在可以解释为什么这条斜线的和等于 $f_8$。
+\nextleaf
+\Topic{从偶数次项读出恒等式}
+\theoremblock[斜线和]{沿用 $f_0=f_1=1$ 的约定，对任意非负整数 $m$，
+\begin{equation}\label{diag}
+ \sum_{j=0}^{m}\binom{m+j}{2j}=f_{2m}.
+\end{equation}}
+\prooftext 在\EqRef{two}中代入 $x=t$ 和 $y=t^2$，取 $t^{2m}$ 的系数。满足条件的下标具有形式 $a=2j$、$b=m-j$。利用二项式系数的对称性，
+\begin{equation}\begin{Derivation}
+ f_{2m}&=[t^{2m}]G(t,t^2)\\
+ &=\sum_{j=0}^{m}\binom{m+j}{m-j}=\sum_{j=0}^{m}\binom{m+j}{2j}.
+\end{Derivation}\end{equation}
+若把\EqRef{diag}左侧记为 $h_m$，再令 $H(u)=\sum_{m\ge0}h_mu^m$，则 $H(t^2)$ 只收集了偶数次项。将 $t$ 换成 $-t$ 后取平均，可以消去奇数次项，得到
+\[
+ H(t^2)=\frac{F(t)+F(-t)}2=\frac{1-t^2}{1-3t^2+t^4}.
+\]
+所以 $h_0=1,h_1=2$，且 $h_m=3h_{m-1}-h_{m-2}$ 对 $m\ge2$ 成立。由此依次得到 $1,2,5,13,34$，与图中的结果吻合。
+\Subtopic{再从消息的角度看一次}
+一条总时长为 $2m$ 的消息若有 $m-j$ 个划，就必须有 $2j$ 个点。共有 $m+j$ 个符号位置，选出其中 $2j$ 个放点，其余位置放划。这正是\EqRef{diag}左侧的一项。
+\exerciseblock{若总时长改为 $2m+1$，写出相应的斜线和，并用 $m=2$ 检验。}
+\answer 固定划的个数为 $m-j$，点的个数变为 $2j+1$，故
+\[
+ f_{2m+1}=\sum_{j=0}^{m}\binom{m+j+1}{2j+1}.
+\]
+取 $m=2$ 得 $3+4+1=8$，也就是用时五个单位的消息数。
+\par\bigskip\noindent{\small\textbf{来源与许可}\quad 本讲义据 Peter Shor 的\href{\sourceurl}{《Generating Functions》}中文改编。原作来自 MIT OpenCourseWare，18.200 Principles of Discrete Applied Mathematics，2024 年春季第 7、8 讲。改编重组了章节与推导，重绘图表，补充重根、例题及解答。原作与本改编讲义均按 \href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{CC BY-NC-SA 4.0（署名、非商业性使用、相同方式共享）}许可。\par}

@@ -1,0 +1,449 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[most]{tcolorbox}
+\usepackage{amsmath,xeCJK,unicode-math,geometry,fancyhdr,booktabs,tikz,multicol}
+\geometry{left=19mm,right=19mm,top=21mm,bottom=19mm,headheight=16pt,headsep=5mm,footskip=10mm}
+\setmainfont[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]{texgyretermes}
+\setsansfont[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]{texgyreheros}
+\setmathfont{latinmodern-math.otf}
+\setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
+\setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
+\newCJKfontfamily\kai{FandolKai-Regular.otf}
+\colorlet{ink}{black}
+\pagestyle{fancy}\fancyhf{}
+\fancyfoot[C]{\small\thepage}
+\newcommand\hint[2]{\par\smallskip{\lab{#1}\kai #2\par}}
+\newcommand\second{\newpage}
+% Only tune exponential powers and display sums. Other scripts stay native.
+\def\extra{-.031em}
+
+% XeLaTeX / xdvipdfmx. B-G isolate the outer
+% exponential from the denominator's cramped math style.
+\newcommand\PowerStyle[1]{%
+ \def\powerchoice{#1}\def\factor{.82}\def\stroke{0}%
+ \if C#1\def\stroke{.095}\fi
+ \if D#1\def\factor{.90}\fi
+ \if G#1\def\factor{.86}\def\stroke{.050}\fi
+ \if E#1\def\factor{.90}\def\stroke{.095}\fi}
+\PowerStyle{G}
+\newcommand\PowerInk[1]{%
+ \ifdim\stroke pt>0pt
+ \special{pdf:literal direct q \stroke\space w 1 j BT 2 Tr ET}%
+ #1\special{pdf:literal direct Q}%
+ \else #1\fi}
+\newcommand\PowerBox[2]{\raisebox{.14em}{\scalebox{\factor}{\PowerInk{$#1#2$}}}}
+\newcommand\OldPower[1]{\mathrm{e}^{\mathchoice
+ {\PowerBox\scriptstyle{#1}}{\PowerBox\scriptstyle{#1}}
+ {\PowerBox\scriptstyle{#1}}{\PowerBox\scriptscriptstyle{#1}}}}
+\newcommand\DrawPower[2]{\if F\powerchoice
+ \ifx#1\scriptstyle\scalebox{1.0933}{$\scriptscriptstyle #2$}\else\scalebox{.90}{$#1#2$}\fi
+ \else\scalebox{\factor}{\PowerInk{$#1#2$}}\fi}
+\newcommand\NormalPower[4]{\hbox{$#1\mathrm{e}^{\raisebox{#3em}{\DrawPower{#2}{#4}}}$}}
+\newcommand\expE[1]{\if A\powerchoice\OldPower{#1}\else
+ \mathord{\mathchoice
+ {\NormalPower\displaystyle\scriptstyle{.14}{#1}}
+ {\NormalPower\textstyle\scriptstyle{.14}{#1}}
+ {\NormalPower\scriptstyle\scriptscriptstyle{.09}{#1}}
+ {\NormalPower\scriptscriptstyle\scriptscriptstyle{.07}{#1}}}%
+ \fi}
+
+
+\newcommand\SumM{\sum_{k=0}^{\raisebox{\extra}[\dimexpr\height+\extra\relax][\depth]{$\scriptstyle M-1$}}}
+\newCJKfontfamily\songbold{FandolSong-Bold.otf}
+\newcommand\headingfont{\fontsize{15}{21}\selectfont\sffamily\mdseries\songbold}
+
+
+\newcommand\lab[1]{\noindent{\normalfont\bfseries #1}\quad}
+\newcounter{chapterid}\setcounter{chapterid}{1}
+\newcounter{definition}[chapterid]
+\newcounter{theorem}[chapterid]
+\newcounter{example}[chapterid]
+\newcounter{exercise}[chapterid]
+\renewcommand\thedefinition{\arabic{chapterid}.\arabic{definition}}
+\renewcommand\thetheorem{\arabic{chapterid}.\arabic{theorem}}
+\renewcommand\theexample{\arabic{chapterid}.\arabic{example}}
+\renewcommand\theexercise{\arabic{chapterid}.\arabic{exercise}}
+\newcommand\BlockTitleSize{12}
+\newcommand\SetAlignment[3]{\def\NumberSize{#1}\def\NumberLift{#2}\def\TitleLift{#3}}
+\SetAlignment{13.5}{-.45pt}{.5pt}
+\newsavebox\BlockLabelBox
+\newcommand\BlockHeading[3]{%
+ \sbox\BlockLabelBox{{\normalfont\fontsize{13.5}{18}\selectfont\bfseries
+ #1\hspace{3.375pt}\raisebox{\NumberLift}{\fontsize{\NumberSize}{18}\selectfont #2}}}%
+ \usebox\BlockLabelBox
+ \IfBlankF{#3}{\hspace{6.75pt}\raisebox{\TitleLift}{%
+ \parbox[t]{\dimexpr\linewidth-\wd\BlockLabelBox-6.75pt\relax}{%
+ \normalfont\fontsize{\BlockTitleSize}{18}\selectfont\bfseries\raggedright #3}}}}
+\newcommand\statementblock[4]{%
+ \par\begin{tcolorbox}[enhanced,personal split,personal marker={#2}{\csname the#1\endcsname},sharp corners,frame hidden,boxrule=0pt,
+ borderline west={1.25pt}{0pt}{black},colback=black!7,coltext=black,
+ boxsep=0pt,left=10pt,right=10pt,top=7pt,bottom=8pt,
+ before skip=8pt,after skip=8pt,fontupper=\fontsize{12}{19.5}\selectfont]
+ \refstepcounter{#1}\noindent\BlockHeading{#2}{\csname the#1\endcsname}{#3}\par
+ \nobreak\vspace{3pt}\noindent #4
+ \end{tcolorbox}}
+\NewDocumentCommand\definitionblock{O{} +m}{\statementblock{definition}{定义}{#1}{#2}}
+\NewDocumentCommand\theoremblock{O{} +m}{\statementblock{theorem}{定理}{#1}{#2}}
+\NewDocumentCommand\problem{O{} +m}{\statementblock{example}{例题}{#1}{#2}}
+\NewDocumentCommand\exerciseblock{O{} +m}{\statementblock{exercise}{习题}{#1}{#2}}
+
+
+\usepackage[unicode,hidelinks]{hyperref}
+
+% Optional fields are empty unless explicitly supplied.
+\newcommand\DocSubtitle{}
+\newcommand\DocAuthor{}
+\newcommand\DocDate{}
+\newif\ifcoverpage
+\newif\ifcontentspage
+
+\newcommand\SetSubtitle[1]{\renewcommand\DocSubtitle{#1}}
+\newcommand\SetAuthor[1]{\renewcommand\DocAuthor{#1}}
+\newcommand\SetDate[1]{\renewcommand\DocDate{#1}}
+\newcommand\ShowCover{\coverpagetrue}
+\newcommand\ShowContents{\contentspagetrue}
+\newcommand\DocName{}
+\newcommand\SetTitle[1]{\renewcommand\DocName{#1}}
+\newcommand\Byline{%
+ \ifdefempty{\DocAuthor}{}{\DocAuthor\ifdefempty{\DocDate}{}{\qquad}}\DocDate}
+\newcommand\PrintTitle{%
+ \thispagestyle{titleonly}
+ \begingroup\centering
+ {\fontsize{24}{32}\selectfont\bfseries\DocName\par}
+ \ifdefempty{\DocSubtitle}{}{\vspace{5pt}{\fontsize{15}{21}\selectfont\DocSubtitle\par}}
+ \ifboolexpr{test {\ifdefempty{\DocAuthor}} and test {\ifdefempty{\DocDate}}}{}{\vspace{6pt}{\small\Byline\par}}
+ \endgroup\par\vspace{12pt}}
+% Optional cover layout.
+\newcommand\PrintCover{%
+ \thispagestyle{empty}\vspace*{.19\textheight}
+ \noindent{\fontsize{34}{45}\selectfont\bfseries\DocName\par}
+ \ifdefempty{\DocSubtitle}{}{\vspace{12pt}\noindent{\fontsize{18}{25}\selectfont\DocSubtitle\par}}
+ \vspace{20pt}\noindent\rule{30mm}{.8pt}\par
+ \ifdefempty{\DocAuthor}{}{\vspace{15pt}\noindent{\fontsize{14}{21}\selectfont\DocAuthor\par}}
+ \vfill\ifdefempty{\DocDate}{}{\noindent\DocDate\par}\vspace*{12mm}\clearpage}
+% Preserve natural box metrics, size and baseline spacing.
+\DeclareRobustCommand\AlignedNumber[2]{\raisebox{#1}[\height][\depth]{#2}}
+\DeclareRobustCommand\TOCnumber[1]{\AlignedNumber{\digitshift}{{\mdseries\upshape\HeadingRoman #1}}}
+\pdfstringdefDisableCommands{\def\TOCnumber#1{#1}}
+
+\newfontfamily\HeadingRoman{lmroman12-bold.otf}
+\newcommand\HeadingNumber[2]{%
+ \AlignedNumber{\ifcase#1 0pt\or-.66pt\or-.32pt\or-.38pt\fi}{{\mdseries\upshape\HeadingRoman #2}}}
+
+
+% A: independent contents page, centered title and right-aligned folios.
+\newcommand\ContentsDepth[1]{\setcounter{tocdepth}{#1}}
+\ContentsDepth{3}
+\makeatletter
+\newcommand\TOCline[5]{%
+ \ifnum#1>\value{tocdepth}\else
+ \begingroup
+ \ifcase#1\or
+   \par\addvspace{15pt}\headingfont\def\rowshift{-.90pt}\def\digitshift{-.48pt}%
+ \or
+   \fontsize{12}{18}\selectfont\def\rowshift{-.40pt}\def\digitshift{-.31pt}%
+ \or
+   \fontsize{11}{16}\selectfont\def\rowshift{-.35pt}\def\digitshift{-.30pt}%
+ \fi
+ \setlength\parskip{2pt}\setlength\parindent{0pt}
+ \@tempdima=#3\relax
+ \leftskip=\dimexpr #2+#3\relax
+ \rightskip=2.4em\parfillskip=-2.4em
+ \noindent\hskip-#3\relax #4\nobreak
+ \ifnum#1=1\hfill\else
+   \hskip.7em\leaders\hbox to .53em{\hss{\color{black!60}.}\hss}\hfill\fi
+ \nobreak\makebox[2.4em][r]{\AlignedNumber{\rowshift}{#5}}\par
+ \ifnum#1=1\nobreak\vspace{5pt}\fi
+ \endgroup\fi}
+\renewcommand*\l@section[2]{\TOCline{1}{0pt}{0pt}{#1}{#2}}
+\renewcommand*\l@subsection[2]{\TOCline{2}{1.6em}{2.8em}{#1}{#2}}
+\renewcommand*\l@subsubsection[2]{\TOCline{3}{4.6em}{3.8em}{#1}{#2}}
+\newcommand\PrintContents{\clearpage\begingroup\pagestyle{plain}
+ {\centering\fontsize{20}{26}\selectfont\bfseries 目录\par}\medskip
+ \pdfbookmark[1]{目录}{contents}\@starttoc{toc}\clearpage\endgroup}
+\makeatother
+
+ 
+\usepackage{lastpage,needspace}
+% Chapters always start after a clearpage. Carry a chapter id in each section
+% mark so an introduction cannot inherit the previous chapter's last topic.
+\NewMarkClass{running-topic}
+\newcommand\RunningChapter{}
+\protected\def\RunningTopic#1#2#3{%
+ \ifnum#1=\value{chapterid}\relax
+ \AlignedNumber{-.35pt}{#1.#2}\quad #3\fi}
+\newcommand\TopicMark[1]{%
+ \vadjust{\InsertMark{running-topic}{\RunningTopic{\arabic{chapterid}}{\arabic{topic}}{#1}}}}
+\newcommand\HeaderPair{%
+ \small\RunningChapter\hfill\FirstMark{running-topic}}
+\newcommand\FooterMode{center}
+\newcommand\SetFooter[1]{\renewcommand\FooterMode{#1}}
+\newcommand\BodyFooter{%
+ \small
+ \ifdefstring{\FooterMode}{outer}{%
+   \ifodd\numexpr\ReadonlyShipoutCounter+1\relax
+     \hfill\thepage
+   \else\thepage\hfill\null\fi
+ }{\hfill\thepage
+    \ifdefstring{\FooterMode}{total}{\,/\,\pageref*{LastPage}}{}%
+    \hfill\null}}
+
+\fancypagestyle{running}{%
+ \fancyhf{}\fancyhead[C]{\makebox[\headwidth][l]{\HeaderPair}}%
+ \fancyfoot[C]{\makebox[\headwidth][l]{\BodyFooter}}%
+ \renewcommand\headrulewidth{.4pt}%
+ \renewcommand\footrulewidth{0pt}}
+
+\fancypagestyle{titleonly}{%
+ \fancyhf{}\fancyfoot[C]{\makebox[\headwidth][l]{\BodyFooter}}%
+ \renewcommand\headrulewidth{0pt}\renewcommand\footrulewidth{0pt}}
+
+
+\newcommand\StartDocument{%
+ \hypersetup{pdftitle={\DocName},pdfauthor={\DocAuthor}}
+ \ifcoverpage\renewcommand\thepage{cover}\PrintCover\fi
+ \ifcontentspage\pagenumbering{roman}\PrintContents\fi
+ \pagenumbering{arabic}\pagestyle{running}
+ \ifcoverpage\else\PrintTitle\fi}
+\setcounter{chapterid}{0}
+\newcounter{topic}[chapterid]
+\NewDocumentCommand\Chapter{O{} m}{%
+ \ifnum\value{chapterid}>0\clearpage\fi
+ \stepcounter{chapterid}\thispagestyle{running}
+ \renewcommand\RunningChapter{第\hspace{.25em}\AlignedNumber{-.35pt}{\arabic{chapterid}}\hspace{.25em}章\quad\IfBlankTF{#1}{#2}{#1}}
+ \par\phantomsection\addcontentsline{toc}{section}{\texorpdfstring{第\hspace{.278em}\protect\TOCnumber{\arabic{chapterid}}\hspace{.278em}章\quad #2}{第 \arabic{chapterid} 章 #2}}
+ \noindent{\fontsize{20}{26}\selectfont\bfseries 第\hspace{.25em}\HeadingNumber{1}{\arabic{chapterid}}\hspace{.25em}章\quad #2\par}\nobreak}
+\NewDocumentCommand\Topic{O{} m}{%
+ \par\Needspace{84pt}\addvspace{13pt}\stepcounter{topic}\phantomsection
+ \addcontentsline{toc}{subsection}{\protect\numberline{\protect\TOCnumber{\arabic{chapterid}.\arabic{topic}}}#2}
+ \noindent{\headingfont\HeadingNumber{2}{\arabic{chapterid}.\arabic{topic}}\quad #2\IfBlankTF{#1}{\TopicMark{#2}}{\TopicMark{#1}}}\par\nobreak\smallskip}
+
+\newcounter{subtopic}[topic]
+\newcommand\Subtopic[1]{%
+ \par\Needspace{78pt}\addvspace{9pt}\stepcounter{subtopic}\phantomsection
+ \addcontentsline{toc}{subsubsection}{\protect\numberline{\protect\TOCnumber{\arabic{chapterid}.\arabic{topic}.\arabic{subtopic}}}#1}
+ \noindent{\fontsize{13.5}{19}\selectfont\sffamily\songbold
+ \HeadingNumber{3}{\arabic{chapterid}.\arabic{topic}.\arabic{subtopic}}\quad #1}\par\nobreak\smallskip}
+
+
+\usepackage{caption}
+\renewcommand\figurename{图}
+\renewcommand\tablename{表}
+\captionsetup{font=small,labelfont=bf,labelsep=quad,skip=5pt,justification=centering}
+\newcommand\NumberByChapter[1]{%
+ \CodeByChapter{#1}\AlgorithmNumberingByChapter{#1}\counterwithin*{figure}{chapterid}\counterwithin*{table}{chapterid}\counterwithin*{equation}{chapterid}%
+ \renewcommand\thefigure{\arabic{chapterid}#1\arabic{figure}}%
+ \renewcommand\thetable{\arabic{chapterid}#1\arabic{table}}%
+ \renewcommand\theequation{\arabic{chapterid}#1\arabic{equation}}%
+ \renewcommand\theHequation{\arabic{chapterid}.\arabic{equation}}}
+% Keep each reference on one line. One quarter em separates label and number.
+\ExplSyntaxOn
+\cs_new_protected:Npn \AfterObjectRef
+  { \peek_catcode:NT 中 { \hskip .25em\relax } }
+\ExplSyntaxOff
+\newcommand\ObjectRef[2]{\hyperref[#2]{\mbox{#1\kern.25em\raisebox{-.033em}[\height][\depth]{\ref*{#2}}}}\AfterObjectRef}
+\newcommand\FigRef[1]{\ObjectRef{图}{#1}}
+\newcommand\TabRef[1]{\ObjectRef{表}{#1}}
+\newcommand\EqRef[1]{\ObjectRef{式}{#1}}
+% In this template, shorthand displays receive one number per block.
+\AtBeginDocument{%
+ \renewcommand{\[}{\begin{equation}}%
+ \renewcommand{\]}{\end{equation}}}
+
+
+\usepackage{algpseudocode}
+\newcounter{pseudocode}
+\newcommand\AlgorithmNumberingByChapter[1]{\counterwithin*{pseudocode}{chapterid}\renewcommand\thepseudocode{\arabic{chapterid}#1\arabic{pseudocode}}}
+\newcommand\AlgorithmRef[1]{\ObjectRef{算法}{#1}}
+\newcommand\LineRef[1]{\hyperref[#1]{\mbox{第\kern.25em\ref*{#1}\kern.25em行}}}
+\newif\ifAlgoEnds
+\newif\ifAlgoNumbers
+\newif\ifAlgoChinese
+\AlgoEndsfalse\AlgoNumberstrue\AlgoChinesefalse
+\newcommand\IOrow[2]{\par\noindent\hangindent=3em\hangafter=1\makebox[3em][l]{\bfseries #1}#2\par}
+\newcommand\Inputs[1]{\IOrow{输入}{#1}}
+\newcommand\Outputs[1]{\IOrow{输出}{#1}}
+\newcommand\KW[2]{\textbf{\ifAlgoChinese #2\else #1\fi}}
+\algrenewcommand\algorithmicindent{1.7em}
+\algrenewcommand\alglinenumber[1]{{\normalfont\footnotesize\color{black!70}\makebox[1.5em][c]{#1}}}
+\algrenewcommand\algorithmicreturn{\KW{return}{返回}}
+\algrenewcommand\algorithmicelse{\KW{else}{否则}}
+\algrenewcommand\algorithmiccomment[1]{\unskip\hspace{1em}{\normalfont\small\kai\color{black!77}\#\nobreak\hspace{.4em}#1}}
+\algrenewtext{For}[1]{\KW{for}{遍历}\enspace #1\ifAlgoEnds\enspace\KW{do}{执行}\fi}
+\algrenewtext{If}[1]{\KW{if}{若}\enspace #1\ifAlgoEnds\enspace\KW{then}{则}\fi}
+\algrenewtext{While}[1]{\KW{while}{当}\enspace #1\ifAlgoEnds\enspace\KW{do}{执行}\fi}
+\algrenewtext{EndFor}{\KW{end for}{结束循环}}
+\algrenewtext{EndIf}{\KW{end if}{结束判断}}
+\algrenewtext{EndWhile}{\KW{end while}{结束循环}}
+\newenvironment{Pseudo}[1][]{%
+ \begin{tcolorbox}[enhanced,breakable,sharp corners,frame hidden,boxrule=0pt,
+ borderline west={1.25pt}{0pt}{black},colback=black!7,coltext=black,
+ boxsep=0pt,left=10pt,right=10pt,top=7pt,bottom=8pt,
+ before skip=9pt,after skip=9pt,fontupper=\fontsize{12}{18}\selectfont]
+ \refstepcounter{pseudocode}\noindent\BlockHeading{算法}{\thepseudocode}{#1}\par\nobreak\smallskip
+ \setlength\parskip{0pt}}{\end{tcolorbox}}
+\newenvironment{Steps}{%
+ \ifAlgoEnds\else\algtext*{EndFor}\algtext*{EndWhile}\algtext*{EndIf}\fi
+ \par\smallskip\edef\StepFrequency{\ifAlgoNumbers 1\else 0\fi}%
+ \begin{algorithmic}[\StepFrequency]\setlength\itemsep{0pt}\setlength\parsep{0pt}%
+ }{\end{algorithmic}}
+\makeatletter
+\newcommand\LineLabel[1]{\ifAlgoNumbers\phantomsection\edef\@currentlabel{\arabic{ALG@line}}\label{#1}\fi}
+\makeatother
+
+
+\AtBeginDocument{
+\fontsize{12}{19.5}\selectfont
+\setlength\parindent{2em}\setlength\parskip{2pt}
+\setlength\jot{7pt}\raggedbottom
+
+}
+
+\usepackage{listings,xeCJK-listings}
+\newfontfamily\SourceMono[BoldFont=SourceCodePro-Bold.otf,Ligatures=NoCommon]{SourceCodePro-Regular.otf}
+\newfontfamily\FiraCodeFace[BoldFont=FiraMono-Bold.otf,Ligatures=NoCommon]{FiraMono-Regular.otf}
+\newfontfamily\LMCodeFace[BoldFont=lmmonolt10-bold.otf,Ligatures=NoCommon]{lmmonolt10-regular.otf}
+\let\CodeFace\FiraCodeFace
+\newif\ifCodeShadeInline
+\def\InlineTint{8}
+\newcommand\SetInlineGray[1]{\ifnum#1=0\relax\CodeShadeInlinefalse\else\CodeShadeInlinetrue\def\InlineTint{#1}\fi}
+\SetInlineGray{0}
+\newif\ifCodeHighlight\CodeHighlighttrue
+\def\CodePaper{black!7}
+\def\CodeNumMode{left}
+\newcounter{program}
+\newcommand\CodeByChapter[1]{\counterwithin*{program}{chapterid}\renewcommand\theprogram{\arabic{chapterid}#1\arabic{program}}}
+\newcommand\CodeRef[1]{\ObjectRef{代码}{#1}}
+\NewDocumentCommand\code{v}{\leavevmode\hskip.16em plus .05em minus .05em\begingroup\setlength\fboxsep{1.5pt}\ifCodeShadeInline\colorbox{black!\InlineTint}{\CodeFace\small #1}\else\mbox{\kern\fboxsep\strut\CodeFace\small #1\kern\fboxsep}\fi\endgroup\AfterObjectRef}
+\newcommand\CodeLine[1]{{\normalfont\footnotesize\color{black!70}\makebox[1.5em][c]{#1}}}
+\lstdefinestyle{personal}{basicstyle=\fontsize{10.5}{15.5}\selectfont\CodeFace,
+ literate={-}{{\char45}}1,columns=fullflexible,keepspaces=true,showstringspaces=false,tabsize=4,upquote=true,
+ breaklines=true,breakatwhitespace=false,breakindent=1.5em,
+ keywordstyle=\ifCodeHighlight\bfseries\fi,
+ commentstyle=\kai\ifCodeHighlight\color{black!72}\fi,
+ stringstyle=\normalcolor,numberstyle=\CodeLine,numbersep=5pt,
+ aboveskip=0pt,belowskip=0pt,firstnumber=1}
+\newenvironment{CodeBlock}[1][]{%
+ \begin{tcolorbox}[enhanced,breakable,sharp corners,frame hidden,boxrule=0pt,
+ borderline west={1.25pt}{0pt}{black},colback=\CodePaper,boxsep=0pt,
+ left=10pt,right=10pt,top=7pt,bottom=8pt,before skip=9pt,after skip=9pt]
+ \refstepcounter{program}\noindent\BlockHeading{代码}{\theprogram}{#1}\par\nobreak\smallskip
+ \ifdefstring{\CodeNumMode}{left}{\lstset{style=personal,numbers=left,xleftmargin=20pt}}{\lstset{style=personal,numbers=none,xleftmargin=0pt}}%
+}{\end{tcolorbox}}
+\newenvironment{CodeSnippet}{%
+ \begin{tcolorbox}[enhanced,breakable,sharp corners,frame hidden,boxrule=0pt,
+ borderline west={1.25pt}{0pt}{black},colback=\CodePaper,boxsep=0pt,
+ left=10pt,right=10pt,top=7pt,bottom=7pt,before skip=8pt,after skip=8pt]
+ \lstset{style=personal,numbers=none,xleftmargin=0pt}}{\end{tcolorbox}}
+
+
+
+% Scoped list styles leave the table of contents and algorithms alone.
+\usepackage{enumitem}
+\newlist{StepsList}{enumerate}{4}
+\newlist{PointsList}{itemize}{4}
+\SetLabelAlign{columncenter}{\hfil#1\hfil}
+\newcommand\ListOffset{0pt}
+\newcommand\ListGap{2pt}
+\newcommand\DotMark{\raisebox{.09em}{\scalebox{.93}{\textbullet}}}
+\newcommand\PointMark{\DotMark}
+\newcommand\ListLayout{%
+ \setlist[StepsList]{align=columncenter,labelwidth=1.55em,labelsep=.25em,
+ leftmargin=1.8em,itemindent=0pt,topsep=4pt,partopsep=0pt,parsep=0pt,itemsep=\ListGap}
+ \setlist[StepsList,1]{label=\arabic*.,ref=\arabic*,leftmargin=\dimexpr1.8em+\ListOffset\relax}
+ \setlist[StepsList,2]{label=(\arabic*),ref=\theStepsListi(\arabic*),topsep=2pt}
+ \setlist[PointsList]{align=columncenter,labelwidth=1.55em,labelsep=.25em,
+ leftmargin=1.8em,topsep=4pt,partopsep=0pt,parsep=0pt,itemsep=\ListGap}
+ \setlist[PointsList,1]{label=\PointMark,leftmargin=\dimexpr1.8em+\ListOffset\relax}
+ \setlist[PointsList,2]{label=\textendash,topsep=2pt}}
+\ListLayout
+
+% Label changes append to the existing layout. TeX groups limit their scope.
+\newlist{Subquestions}{enumerate}{1}
+\setlist[Subquestions]{align=columncenter,labelwidth=1.55em,labelsep=.25em,
+ leftmargin=1.8em,topsep=2pt,partopsep=0pt,parsep=0pt,itemsep=\ListGap,
+ label=(\arabic*),ref=(\arabic*)}
+\setlist[StepsList,3]{topsep=2pt}
+\setlist[StepsList,4]{topsep=2pt}
+\setlist[PointsList,3]{topsep=2pt,label=\ensuremath{\circ}}
+\setlist[PointsList,4]{topsep=2pt,label=\ensuremath{\cdot}}
+\newcommand\SetEnumFormat[3]{\setlist*[StepsList,#1]{label={#2},ref={#3}}}
+\newcommand\SetBullet[2]{\setlist*[PointsList,#1]{label={#2}}}
+\newcommand\SetQuestionFormat[2]{\setlist*[Subquestions,1]{label={#1},ref={#2}}}
+\newcommand\RegisterListStyle[3]{\csdef{ListStyle@#1}##1{##1{#2}{#3}}}
+\RegisterListStyle{decimal}{\arabic*.}{\arabic*}
+\RegisterListStyle{paren}{(\arabic*)}{\arabic*}
+\RegisterListStyle{alpha}{(\alph*)}{\alph*}
+\RegisterListStyle{Alpha}{(\Alph*)}{\Alph*}
+\RegisterListStyle{roman}{(\roman*)}{\roman*}
+\RegisterListStyle{Roman}{(\Roman*)}{\Roman*}
+\newcommand\ApplyListStyle[2]{\ifcsdef{ListStyle@#1}{\csuse{ListStyle@#1}{#2}}%
+ {\PackageError{lists}{Unknown list style #1}{Use decimal, paren, alpha, Alpha, roman or Roman.}}}
+\newcommand\SetEnumStyle[2]{\ApplyListStyle{#2}{\ApplyEnumLevel{#1}}}
+\newcommand\ApplyEnumLevel[3]{%
+ \ifcase#1\relax
+ \or\SetEnumFormat{1}{#2}{#3}%
+ \or\SetEnumFormat{2}{#2}{\theStepsListi(#3)}%
+ \or\SetEnumFormat{3}{#2}{\theStepsListii(#3)}%
+ \or\SetEnumFormat{4}{#2}{\theStepsListiii(#3)}%
+ \else\PackageError{lists}{Invalid level #1}{Use levels 1 to 4.}\fi}
+\newcommand\SetQuestionStyle[1]{\ApplyListStyle{#1}{\ApplyQuestionStyle}}
+\newcommand\ApplyQuestionStyle[2]{\SetQuestionFormat{#1}{#2}}
+\SetEnumStyle{1}{decimal}
+\SetEnumStyle{2}{paren}
+\SetEnumStyle{3}{alpha}
+\SetEnumStyle{4}{roman}
+
+
+
+% Use inside equation. Breaks are chosen by the author.
+\newcommand\FormulaTagPosition{c}
+\newcommand\SetFormulaTagPosition[1]{\renewcommand\FormulaTagPosition{#1}}
+\newcommand\ContinuationIndent{0pt}
+\newcommand\SetContinuationIndent[1]{\renewcommand\ContinuationIndent{#1}}
+\newcommand\ContinueTerm{\phantom{{}={}}\hspace{\ContinuationIndent}}
+\NewDocumentEnvironment{Derivation}{O{\FormulaTagPosition}}{%
+ \edef\StartAligned{\noexpand\begin{aligned}[#1]}\StartAligned
+}{\end{aligned}}
+
+
+
+% Ordinary paragraphs prefer at least two lines on either side of a break.
+\clubpenalty=9000
+\widowpenalty=9000
+\displaywidowpenalty=9000
+\newif\ifRepeatBlockLabel
+\RepeatBlockLabelfalse
+\newcommand\ReserveSpace[1]{\par\Needspace{#1}}
+\newcommand\BlockContinuation[2]{%
+ \ifRepeatBlockLabel\small\bfseries #1\kern.25em#2\kern.5em续\fi}
+\tcbset{personal continuation/.style 2 args={lines before break=4,
+ colbacktitle=black!7,coltitle=black,titlerule=0pt,toptitle=6pt,bottomtitle=0pt,
+ title after break={\BlockContinuation{#1}{#2}}}}
+\tcbset{personal marker/.code 2 args={\ifRepeatBlockLabel
+ \tcbset{personal continuation={#1}{#2}}\else\tcbset{lines before break=4,notitle after break}\fi}}
+% Only use for blocks known to fit on one page. Group for local scope.
+\newif\ifKeepStatement
+\KeepStatementfalse
+\tcbset{personal split/.code={\ifKeepStatement\tcbset{unbreakable}\else\tcbset{breakable}\fi}}
+
+
+
+% AMS supplies double-struck A-Z only. Preserve unicode-math for other slots.
+\DeclareSymbolFont{proofleafDouble}{U}{msb}{m}{n}
+\ExplSyntaxOn
+\cs_new_protected:Npn \proofleaf_bb_caps: {
+  \int_step_inline:nnn {65}{90}{
+    \Umathcode ##1 = 0 \symproofleafDouble ##1 \relax
+  }
+}
+\AddToHook{begindocument/end}{
+  \cs_set_eq:NN \proofleaf_original_bb:n \symbb
+  \cs_set_protected:Npn \symbb #1 {\proofleaf_original_bb:n {\proofleaf_bb_caps: #1}}
+  \cs_set_eq:NN \mathbb \symbb
+  \int_zero:N \l_tmpa_int
+  \str_map_inline:nn {𝔸𝔹ℂ𝔻𝔼𝔽𝔾ℍ𝕀𝕁𝕂𝕃𝕄ℕ𝕆ℙℚℝ𝕊𝕋𝕌𝕍𝕎𝕏𝕐ℤ}{
+    \Umathcode `#1 = 0 \symproofleafDouble \int_eval:n {65+\l_tmpa_int} \relax
+    \int_incr:N \l_tmpa_int
+  }
+}
+\ExplSyntaxOff

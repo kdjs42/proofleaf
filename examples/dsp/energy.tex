@@ -1,0 +1,20 @@
+% The outer align shares one alignment across pages. Only the final group
+% carries a number. Keep its two short rows together and center their tag.
+\newcommand\EnergyStart{E&=\sum_{n=0}^{N-1}x[n]x^*[n]}
+\newcommand\EnergyProduct{&=\sum_{n=0}^{N-1}\left(\frac1N\sum_{k=0}^{N-1}X[k]\expE{\mathrm j2\pi kn/N}\right)
+ \left(\frac1N\sum_{l=0}^{N-1}X^*[l]\expE{-\mathrm j2\pi ln/N}\right)}
+\newcommand\EnergyCross{&=\frac1{N^2}\sum_{k=0}^{N-1}\sum_{l=0}^{N-1}X[k]X^*[l]\sum_{n=0}^{N-1}\expE{\mathrm j2\pi(k-l)n/N}}
+\newcommand\EnergyResult{&=\frac1{N^2}\sum_{k=0}^{N-1}X[k]X^*[k]\cdot N\\
+ &=\frac1N\sum_{k=0}^{N-1}|X[k]|^2.}
+\ifSplitMath
+\begin{align}
+ \EnergyStart\notag\\*
+ \EnergyProduct\notag\\*
+ \EnergyCross\notag\displaybreak[0]\\
+ &\begin{aligned}\EnergyResult\end{aligned}\label{energy}
+\end{align}
+\else
+\begin{equation}\label{energy}
+ \begin{Derivation}\EnergyStart\\\EnergyProduct\\\EnergyCross\\\EnergyResult\end{Derivation}
+\end{equation}
+\fi

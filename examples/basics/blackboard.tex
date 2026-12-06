@@ -1,0 +1,22 @@
+\input{../../proofleaf}
+\SetTitle{双线体数学符号}
+\begin{document}\StartDocument
+\Chapter{数集与期望}
+\Topic{常用记号}
+整数、有理数、实数和复数之间有如下包含关系。
+\[\mathbb Z\subset\mathbb Q\subset\mathbb R\subset\mathbb C.\]
+设 $X$ 为具有有限二阶矩的实随机变量，$a,b\in\mathbb R$。期望与方差满足
+\[\begin{Derivation}
+\mathbb E[aX+b]&=a\mathbb E[X]+b,\\
+\operatorname{Var}(X)&=\mathbb E[X^2]-\bigl(\mathbb E[X]\bigr)^2.
+\end{Derivation}\]
+若 $X$ 的分布由参数 $\theta\in\mathbb R^d$ 决定，可以用下标指出计算期望时采用的分布。
+\[\mathbb E_{\theta}[X]=\int_{\mathbb R}x\,\mathrm d\mathbb P_{\theta}(x).\]
+\Topic{大写字母}
+\begin{center}\fontsize{22}{36}\selectfont
+$\mathbb{A\ B\ C\ D\ E\ F\ G\ H\ I\ J\ K\ L\ M}$\\
+$\mathbb{N\ O\ P\ Q\ R\ S\ T\ U\ V\ W\ X\ Y\ Z}$
+\end{center}
+\Topic{小写字母和数字}
+AMS 双线体只提供大写拉丁字母。小写字母和数字沿用 Latin Modern Math，例如 $\mathbb{abcxyz}$ 和 $\mathbb{0123456789}$。
+\end{document}

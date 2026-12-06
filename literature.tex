@@ -1,0 +1,67 @@
+% Optional module, loaded after setup. Select a mode before loading.
+\providecommand\CitationMode{raised}
+\newif\ifAuthorDate
+\newif\ifRaisedCites
+\newif\ifSeparateLinks
+\ifdefstring{\CitationMode}{author}{\AuthorDatetrue}{}
+\ifdefstring{\CitationMode}{raised}{\RaisedCitestrue}{}
+\ifdefstring{\CitationMode}{expanded}{\SeparateLinkstrue}{}
+\ifAuthorDate
+ \usepackage[backend=biber,style=authoryear,sorting=nyt,uniquename=init,giveninits=true,maxbibnames=6]{biblatex}
+\else
+ \usepackage[backend=biber,style=numeric-comp,sorting=none,giveninits=true,maxbibnames=6]{biblatex}
+\fi
+\newif\ifShortDOI
+\setcounter{biburlnumpenalty}{1}
+\setcounter{biburlucpenalty}{1}
+\setcounter{biburllcpenalty}{1}
+\setcounter{biburlbigbreakpenalty}{1}
+\setcounter{biburlbreakpenalty}{1}
+\urlstyle{same}
+\renewcommand\footnoterule{}
+\skip\footins=13pt plus 2pt\relax
+\setlength\footnotesep{12pt}
+\renewcommand\bibfont{\normalfont\fontsize{10.5}{15}\selectfont\raggedright\tolerance=9999\rightskip=0pt plus 4em\relax\parfillskip=0pt plus 1fil\relax\emergencystretch=1em\relax}
+\setlength\bibitemsep{4pt}
+\setlength\biblabelsep{.65em}
+\setlength\bibhang{1.8em}
+\newsavebox\LinkMeasure
+\newcommand\KeepShort[1]{\sbox\LinkMeasure{#1}\ifdim\wd\LinkMeasure<.58\linewidth\usebox\LinkMeasure\else #1\fi}
+\DeclareFieldFormat{doi}{\ifShortDOI DOI\nobreakspace\href{https://doi.org/#1}{\nolinkurl{#1}}\else\url{https://doi.org/#1}\fi}
+\DeclareFieldFormat{journaltitle}{\KeepShort{\mkbibemph{#1}}}
+\renewbibmacro*{url+urldate}{\iffieldundef{urlyear}{}{\usebibmacro{urldate}\setunit{\addperiod\space}}\usebibmacro{url}}
+\DeclareFieldFormat{url}{\url{#1}}
+\DeclareFieldFormat{urldate}{访问日期\addspace\thefield{urlyear}-\mkmonthzeros{\thefield{urlmonth}}-\mkdayzeros{\thefield{urlday}}}
+\DeclareFieldFormat[article,online]{title}{#1}
+\DeclareFieldFormat[book]{title}{\ifkeyword{zh}{《#1》}{\mkbibemph{#1}}}
+\renewbibmacro*{in:}{}
+\renewbibmacro*{volume+number+eid}{\printfield{volume}\printfield[parens]{number}\setunit{\addcomma\space}\printfield{eid}}
+\renewbibmacro*{publisher+location+date}{\printlist{location}\setunit{\addcolon\space}\printlist{publisher}\setunit{\addcomma\space}\usebibmacro{date}}
+\renewbibmacro*{doi+eprint+url}{%
+ \ifSeparateLinks\setunit{\addperiod\newline}\fi
+ \iffieldundef{doi}{\usebibmacro{eprint}\newunit\newblock\usebibmacro{url+urldate}}{\ifSeparateLinks\else\setunit{\addperiod\space}\fi\printfield{doi}}}
+\newcommand\Source[1]{\unskip\nobreak\hspace{.13em}\ifAuthorDate\parencite{#1}\else\ifRaisedCites\textsuperscript{\cite{#1}}\else\cite{#1}\fi\fi}
+\defbibheading{personal}[参考文献]{\par\Needspace{68pt}\addvspace{15pt}\phantomsection\addcontentsline{toc}{section}{#1}\noindent{\headingfont #1\par}\nobreak\smallskip}
+\newcommand\PrintSources{\printbibliography[heading=personal]}
+% Access dates do not establish publication dates.
+\DeclareLabeldate{\field{date}\field{year}\field{eventdate}\field{origdate}\literal{nodate}}
+
+\makeatletter
+\csletcs{OriginalBookDriver}{blx@bbx@book}
+\makeatother
+\DeclareBibliographyDriver{book}{\ifkeyword{zh}{%
+ \usebibmacro{bibindex}\usebibmacro{begentry}\printnames{author}%
+ \ifAuthorDate\setunit{\addspace}\printtext[parens]{\printlabeldateextra}\fi
+ \printtext{。}\printfield{title}\printtext{。}%
+ \printlist{location}\printtext{：}\printlist{publisher}%
+ \ifAuthorDate\else\printtext{，}\printfield{year}\fi
+ \printtext{。}\renewcommand*{\finentrypunct}{}\usebibmacro{finentry}%
+ }{\OriginalBookDriver}}
+\makeatletter
+\renewcommand\@makefntext[1]{\noindent\hangindent=1.6em\hangafter=1\makebox[1.6em][l]{\normalfont\@thefnmark}\ignorespaces#1}
+\makeatother
+\AtEveryBibitem{\ifboolexpr{not test {\iffieldundef{doi}} or not test {\iffieldundef{url}}}{\renewcommand*{\finentrypunct}{}}{}}
+\makeatletter
+\appto\bibfont{\@rightskip=0pt plus 4em\relax}
+\makeatother
+\DeclareFieldFormat[article]{pages}{\KeepShort{\mkpageprefix[bookpagination]{#1}}}

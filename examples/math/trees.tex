@@ -1,0 +1,57 @@
+\Chapter{二叉树与卡特兰数}
+\Topic{从根节点拆分}
+一棵非空有序二叉树由根、左子树和右子树组成。子树可以为空，左右位置有区别。只计形状，不给节点编号。记有 $n$ 个节点的树形数量为 $C_n$，并约定 $C_0=1$。
+\begin{center}\captionsetup{type=figure}
+\begin{tikzpicture}[x=.65cm,y=.65cm]
+\foreach \s/\a/\b in {0/-1/-2,4/-1/0,12/1/0,16/1/2}{
+\begin{scope}[xshift=\s*0.65cm]
+\draw (0,0)--(\a,-1)--(\b,-2);
+\foreach \p in {(0,0),(\a,-1),(\b,-2)}\fill \p circle (2.4pt);
+\end{scope}}
+\draw (7,-1)--(8,0)--(9,-1);
+\foreach \p in {(7,-1),(8,0),(9,-1)}\fill \p circle (2.4pt);
+\end{tikzpicture}\par\caption{三个节点的五种树形。向左和向右的边分别表示左、右孩子。}\label{shapes}\end{center}
+若左子树有 $k$ 个节点，右子树就有 $n-1-k$ 个节点。两边可独立选取，且每棵非空树只会由一种拆分得到。因此
+\begin{equation}\label{catrec}
+ C_n=\sum_{k=0}^{n-1}C_kC_{n-1-k},\enspace n\ge1.
+\end{equation}
+例如 $C_1=1$，$C_2=2$，$C_3=2+1+2=5$，与\FigRef{shapes}一致。若漏掉空树，只有一个孩子的情形也会被漏掉。
+\Topic{从卷积得到二次方程}
+令 $C(x)=\sum_{n\ge0}C_nx^n$。对照\EqRef{conv}，\EqRef{catrec}右边正是 $C(x)^2$ 的 $n-1$ 次项系数。乘上一个 $x$ 可补回根节点占用的大小，再加上空树，得到
+\begin{equation}\label{catquad}
+ C(x)=1+xC(x)^2.
+\end{equation}
+解二次方程时出现两个符号。取正号时，分子常数项为二，除以 $2x$ 会出现负次幂。取负号时，分子的一次项为 $2x$，恰好给出所需的常数项。故
+\begin{equation}\label{catroot}
+ C(x)=\frac{1-\sqrt{1-4x}}{2x}.
+\end{equation}
+\hint{选根依据}{这里的平方根取常数项为一的形式级数。判断符号只需检查最低次项，不能把 $x=0$ 直接代入尚未约去的分式。}
+\nextleaf
+\Topic{从平方根取系数}
+对任意实数 $a$，定义广义二项式系数
+\[
+ \binom a0=1,\enspace \binom am=\frac{a(a-1)\cdots(a-m+1)}{m!},\quad m\ge1.
+\]
+把广义二项式展开应用于\EqRef{catroot}，有
+\[
+ \sqrt{1-4x}=\sum_{m\ge0}\binom{1/2}{m}(-4x)^m
+ =1-2x-2x^2-4x^3-10x^4+\cdots.
+\]
+分母中有一个 $x$，所以要读出 $C_n$，必须在平方根中取 $n+1$ 次项。常数项被抵消后，
+\begin{equation}\label{catcoef}
+ C_n=-\frac12\binom{1/2}{n+1}(-4)^{n+1}.
+\end{equation}
+\theoremblock[卡特兰数]{含 $n$ 个节点的有序二叉树共有
+\begin{equation}\label{catform}
+ C_n=\frac1{n+1}\binom{2n}{n}
+\end{equation}
+种形状，包含 $n=0$ 的空树情形。}
+\prooftext 将\EqRef{catcoef}中广义二项式系数的每个因子都乘以二，分子就依次出现 $1,-1,-3,\ldots,1-2n$。负号恰好抵消。把缺少的偶数因子补回去，得到
+\begin{equation}\begin{Derivation}
+ C_n&=\frac{2^n}{(n+1)!}\prod_{j=1}^n(2j-1)\\
+ &=\frac{2^n}{(n+1)!}\frac{(2n)!}{2^n n!}\\
+ &=\frac{(2n)!}{(n+1)\,(n!)^2}.
+\end{Derivation}\end{equation}
+这里用到 $2\cdot4\cdots(2n)=2^n n!$。当 $n=0$ 时，空乘积取一，所得结果仍然成立。
+\exerciseblock{分别用\EqRef{catrec}和\EqRef{catform}计算 $C_4$。若交换左右子树后总算作同一种树，原来的乘积计数在哪一步失效？}
+\answer 两种方法都得到 $14$。若忽略左右次序，一对不同的子树交换后会给出同一对象，从有序对子到树形的映射就不再是一一对应。

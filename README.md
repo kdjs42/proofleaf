@@ -1,0 +1,36 @@
+# Proofleaf
+
+A monochrome XeLaTeX template for Chinese mathematics and computer science notes.
+
+面向中文数学讲义、课程笔记和习题解答的 XeLaTeX 模板。采用 A4 黑白单栏、宋体正文、分级标题和可跨页的内容框，适合屏幕阅读与打印。
+
+[数学讲义预览](examples/math/showcase.pdf) · [算法与代码预览](examples/dsp/showcase.pdf) · [排版约定](AGENTS.md)
+
+## 开始使用
+
+安装完整 TeX Live。将 `main.tex` 和 `proofleaf.tex` 放在同一目录，编辑标题与正文。模板已包含文档类。使用 Python 3 运行
+
+```sh
+python3 build.py main.tex
+```
+
+也可以在源文件所在目录连续运行三次 XeLaTeX。脚本会检查未解析引用、缺字和越界警告。输出后请检查分页、标题位置和公式断行。
+
+## 示例与维护
+
+| 入口 | 内容 |
+|---|---|
+| [数学讲义](examples/math/showcase.tex) | 生成函数、定理、证明、图表和目录 |
+| [信号处理](examples/dsp/showcase.tex) | 跨页推导、伪代码、Python 和交叉引用 |
+| [短作业](examples/basics/short.tex) | 单页题解 |
+| [双线体](examples/basics/blackboard.tex) | AMS 大写字母及其他字符的回退字体 |
+
+从仓库根目录执行 `python3 build.py examples/math/showcase.tex` 即可重建数学样章。其他示例同理。所有示例共用根目录模板。修改模板后请重编四个示例，核对目录、跨页公式和链接。
+
+独立封面和参考文献样式仍在完善。需要书目时可在模板后载入 `literature.tex`，添加书目数据库，并给编译脚本传入 `--bib`。这需要 Biber。
+
+## 授权范围
+
+模板代码的许可证尚未确定。当前公开供查阅，尚未授予通用开源许可。另有明确许可的材料按各自条款使用。
+
+数学样章及其正文源文件单独采用 [CC BY-NC-SA 4.0](examples/math/SOURCE.md)，使用时须遵守署名、非商业性使用和相同方式共享条款。模板本身不依赖这份样章。字体由 TeX 发行版提供，遵循各自许可。

@@ -1,0 +1,52 @@
+\Chapter{组合构造与乘法}
+\Topic{分成互斥的类}
+若每个对象恰好属于 $\mathcal A$ 与 $\mathcal B$ 中的一类，并且分类前后大小的定义相同，那么每个规模下的计数直接相加。用 $\sqcup$ 表示不交并，有
+\[
+ \mathcal C=\mathcal A\sqcup\mathcal B,\enspace C(x)=A(x)+B(x).
+\]
+若两类有交集，直接相加会把交集中的对象数两遍。也可以给对象附上来源标签，此时来自两类的相同对象在新问题中被视为不同对象。
+\Topic{有序配对与卷积}
+\theoremblock[乘积法则]{从 $\mathcal A$ 和 $\mathcal B$ 中各选一个对象组成有序对，规定总大小等于两部分大小之和，则
+\begin{equation}\label{conv}
+ C(x)=A(x)B(x),\enspace c_n=\sum_{k=0}^n a_k b_{n-k}.
+\end{equation}}
+\prooftext 固定第一部分的大小 $k$。第二部分必须有大小 $n-k$，所以这一组有 $a_kb_{n-k}$ 种。不同的 $k$ 给出互斥的组。对 $k$ 求和就得到总数，而幂级数相乘时恰好也是这些项贡献 $x^n$。
+\problem[两枚不同的骰子]{第一枚骰子的点数为一至六，第二枚为一至八。求点数和的计数分布。}
+\answer 两枚骰子分别贡献 $x+\cdots+x^6$ 与 $x+\cdots+x^8$。若和为 $n$，第一枚的点数既在 $[1,6]$ 中，也在 $[n-8,n-1]$ 中。数交集里的整数可得
+\[
+ c_n=\max\{0,\min(6,n-1)-\max(1,n-8)+1\}.
+\]
+\begin{center}\captionsetup{type=figure}
+\begin{tikzpicture}[x=.74cm,y=.34cm]
+\draw[->](0,0)--(14.2,0) node[right]{$n$};
+\draw[->](0,0)--(0,7.3) node[above]{$c_n$};
+\foreach \n/\h in {2/1,3/2,4/3,5/4,6/5,7/6,8/6,9/6,10/5,11/4,12/3,13/2,14/1}{
+\draw[fill=black!12] (\n-1.31,0) rectangle (\n-.69,\h);
+\node[below] at (\n-1,0){\small $\n$};}
+\foreach \h in {2,4,6}\draw(0,\h)--(-.1,\h) node[left]{\small $\h$};
+\end{tikzpicture}\par\caption{两枚骰子的点数和。中间三个和各有六种取法。}\label{dice}\end{center}
+\FigRef{dice}中所有柱高之和为 $48$。若两枚骰子公平且相互独立，将各柱高度除以 $48$ 就得到概率。
+\nextleaf
+\Topic{零钱与库存限制}
+同样是把若干数相加，换硬币时通常只关心每种面额用了几枚。为每种面额设置一个因子，就能让每组枚数只出现一次。
+\problem{手中有六枚一分、一枚五分和两枚十分硬币。同面额硬币不作区分。哪些金额可以恰好付清？其中十五分有几种付法？}
+\answer 三种面额分别给出
+\begin{equation}\label{money}
+ G(x)=(1+x+\cdots+x^6)(1+x^5)(1+x^{10}+x^{20}).
+\end{equation}
+前两个因子能凑出零至十一分。选用零、一或两枚十分硬币，相当于将这段区间分别平移零、十或二十分。三个区间合起来覆盖零至三十一分。
+\begin{center}\captionsetup{type=table,position=top}\caption{按十分硬币的枚数拆分十五分}\label{cash}
+\begin{tabular*}{.86\linewidth}{@{\extracolsep{\fill}}ccc@{}}\toprule
+十分硬币枚数&还需金额（分）&可行取法\\\midrule
+0&15&无\\1&5&五枚一分，或一枚五分\\2&$-5$&无\\\bottomrule\end{tabular*}\end{center}
+由\TabRef{cash}可知 $\cf{15}G(x)=2$。代入 $x=1$ 还可检查全部取法共有 $7\cdot2\cdot3=42$ 种。金额只有三十二个，因而必有金额对应多种取法。
+\Subtopic{取消库存上限}
+若三种硬币都可任取，每个因子变成等比级数，得到
+\[
+ U(x)=\frac1{(1-x)(1-x^5)(1-x^{10})}.
+\]
+固定十分硬币的枚数 $d$ 后，五分硬币可取零至 $\lfloor(n-10d)/5\rfloor$ 枚，余额只能用一分补齐。因此
+\[
+ \cf n U(x)=\sum_{d=0}^{\lfloor n/10\rfloor}\left(1+\left\lfloor\frac{n-10d}{5}\right\rfloor\right).
+\]
+\hint{对照}{库存不限时，十五分共有 $4+2=6$ 种取法。若把同一批硬币依次投入机器，且投币顺序也要区分，计数对象就变成了有序序列。}

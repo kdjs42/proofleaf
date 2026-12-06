@@ -1,0 +1,39 @@
+\input{../../proofleaf}
+\SetTitle{滑动平均滤波器习题解答}
+\begin{document}
+\StartDocument
+\stepcounter{chapterid}
+\setcounter{exercise}{0}\setcounter{equation}{0}
+\noindent{\headingfont\HeadingNumber{2}{1}\quad 时域与频域}\par\smallskip
+\exerciseblock[求频率响应与零点]{设 $M\geq 2$ 为整数。已知因果滑动平均系统的输入与输出满足
+\begin{equation}\label{eq:system}
+ y[n]=\frac{1}{M}\SumM x[n-k].
+\end{equation}
+求系统的频率响应，并确定离原点最近的正频率零点。}
+\lab{解答}令 $x[n]=\expE{\mathrm j\omega n}$。每延迟一个样本，复指数就多乘一个因子 $\expE{-\mathrm j\omega}$。提出公共因子 $x[n]$ 后，余下的有限和就是频率响应。利用等比数列求和公式，当 $\omega\notin 2\pi\mathbb Z$ 时有
+\begin{equation}\label{eq:response}
+\begin{aligned}
+H(\expE{\mathrm j\omega})
+ &=\frac{1}{M}\SumM \expE{-\mathrm j k\omega}\\
+ &=\frac{1-\expE{-\mathrm j M\omega}}
+ {M(1-\expE{-\mathrm j\omega})}\\
+ &=\expE{-\mathrm j\omega(M-1)/2}
+ \frac{\sin(M\omega/2)}{M\sin(\omega/2)}.
+\end{aligned}
+\end{equation}
+\EqRef{eq:response}的最后一步用到了恒等式
+\begin{equation}\label{eq:identity}1-\expE{-\mathrm j\theta}=\expE{-\mathrm j\theta/2}\bigl(\expE{\mathrm j\theta/2}-\expE{-\mathrm j\theta/2}\bigr)=2\mathrm j\,\expE{-\mathrm j\theta/2}\sin(\theta/2).\end{equation}
+分别取 $\theta=M\omega$ 和 $\theta=\omega$，就能把分子、分母化为上式中的形式。前面的指数因子模长为 $1$，因此只需考察正弦之比，就能确定零点的位置。
+\par\medskip\lab{零点与直流增益}令分子为零，得 $\omega=2\pi k/M$，其中 $k$ 为整数。排除分母同时为零的情形，离原点最近的正频率零点为
+\begin{equation}
+\omega_1=\frac{2\pi}{M}.\label{eq:zero}
+\end{equation}
+\hint{检查零频}{$\omega=0$ 时，直接代入有限和可得 $H(1)=1$。常量序列经过平均后保持不变。}
+
+\exerciseblock[由零点反推窗口长度]{若采样频率为 $1000\,\mathrm{Hz}$，希望第一个正频率零点位于 $50\,\mathrm{Hz}$，应取多长的窗口？}
+\lab{解答}将 $f_1=50\,\mathrm{Hz}$ 代入 $\omega_1=2\pi f_1/f_s$，再利用\EqRef{eq:zero}，可得
+\begin{equation}\label{eq:length}
+ M=\frac{f_s}{f_1}=\frac{1000}{50}=20.
+\end{equation}
+因此窗口应包含 $20$ 个样本，恰好覆盖目标频率的一个周期。
+\end{document}

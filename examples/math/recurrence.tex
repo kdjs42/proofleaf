@@ -1,0 +1,58 @@
+\Chapter{线性递推与初值}
+\Topic{分子从哪里来}
+设数列从第 $k$ 项起满足常系数齐次递推。给定 $a_0,\ldots,a_{k-1}$，并且 $c_k\ne0$，令
+\begin{equation}\label{rec}
+ a_n=c_1a_{n-1}+\cdots+c_ka_{n-k},\enspace n\ge k.
+\end{equation}
+将 $A(x)$ 分别乘以 $x,x^2,\ldots,x^k$，可以让递推中不同下标的项落到同一个次数上。为此定义
+\[
+ Q(x)=1-c_1x-\cdots-c_kx^k.
+\]
+\theoremblock[初值多项式]{在\EqRef{rec}的条件下，$A(x)=P(x)/Q(x)$，其中
+\begin{equation}\label{initial}
+ P(x)=\sum_{j=0}^{k-1}\left(a_j-\sum_{i=1}^{j}c_i a_{j-i}\right)x^j.
+\end{equation}
+当 $j=0$ 时，内层空和取零。}
+\prooftext 由\EqRef{shift}，乘积 $Q(x)A(x)$ 的 $n$ 次项系数为
+\[
+ a_n-\sum_{i=1}^{\min(n,k)}c_i a_{n-i}.
+\]
+当 $n\ge k$ 时，这个差由递推关系保证为零。其余系数正好组成\EqRef{initial}。由于 $Q(0)=1$，可以在形式幂级数中除以 $Q(x)$。
+\Subtopic{把三阶情形写开}
+当 $k=3$ 时，逐次写出前三个系数，就能看清哪些初值进入分子。
+\begin{equation}\begin{Derivation}
+ P(x)&=a_0+(a_1-c_1a_0)x\\
+ &\ContinueTerm{}+(a_2-c_1a_1-c_2a_0)x^2.
+\end{Derivation}\end{equation}
+系数 $c_3$ 没有出现在分子里，因为它乘在 $x^3A(x)$ 上，影响从三次项才开始。对上一章的消息数，$k=2$，一次项系数为 $f_1-f_0=0$，所以分子只有常数 $1$。
+\hint{常见遗漏}{把递推式直接推广到所有下标，并把负下标项置零，会额外要求初值也满足递推。这样可能把原问题误化为 $Q(x)A(x)=0$。}
+\nextleaf
+\Topic{不同的根怎样贡献通项}
+定义特征多项式 $R(t)=t^kQ(1/t)$。若它有 $k$ 个互异的根 $r_1,\ldots,r_k$，则可以分解为
+\[
+ Q(x)=\prod_{i=1}^k(1-r_ix),\enspace
+ A(x)=\sum_{i=1}^k\frac{d_i}{1-r_ix}.
+\]
+两边乘以 $1-r_ix$，约去相应因子后代入 $x=1/r_i$，即可单独求出 $d_i$。再展开每一项，就得到
+\[
+ d_i=\frac{P(1/r_i)}{\prod_{j\ne i}(1-r_j/r_i)},\enspace
+ a_n=\sum_{i=1}^k d_ir_i^n.
+\]
+若分子也在某个零点消失，对应的 $d_i$ 就为零。这解释了为什么同一个递推关系在不同初值下可能表现出不同的增长速度。
+\Topic{重根带来的多项式因子}
+原讲义把重根情形留作思考。下面从二重根出发补全这一情形。把两个相同的等比级数相乘，得到
+\[
+ \cf n\frac1{(1-rx)^2}=\sum_{j=0}^n r^j r^{n-j}=(n+1)r^n.
+\]
+一般地，把 $n$ 分成 $s$ 个非负整数之和共有 $\binom{n+s-1}{s-1}$ 种，故
+\[
+ \cf n(1-rx)^{-s}=\binom{n+s-1}{s-1}r^n.
+\]
+\problem[二重根]{已知 $a_0=1,a_1=4$，对 $n\ge2$ 有 $a_n=4a_{n-1}-4a_{n-2}$。求通项。}
+\answer 由\EqRef{initial}得 $P(x)=1+(4-4)x=1$。分母为 $(1-2x)^2$，所以 $a_n=(n+1)2^n$。代入 $n=2$ 得 $12$，与递推计算一致。
+\Subtopic{求解时的顺序}
+\begin{StepsList}
+\item 先看递推从哪个下标开始成立，据此写出分子。
+\item 约去公因子，再判断剩下的根及其重数。
+\item 用部分分式取系数，最后代回初值和递推式核对。
+\end{StepsList}
