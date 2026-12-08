@@ -9,3 +9,4 @@
 !examples/dsp/showcase.pdf
 **/__pycache__/
 **/.git/
+!agents/openai.yaml

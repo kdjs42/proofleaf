@@ -6,6 +6,17 @@ A monochrome XeLaTeX template for Chinese mathematics and computer science notes
 
 [数学讲义预览](examples/math/showcase.pdf) · [算法与代码预览](examples/dsp/showcase.pdf) · [排版约定](AGENTS.md)
 
+## 在 Codex 中调用
+
+仓库根目录包含 `SKILL.md`。在 macOS 或 Linux 上，将项目安装到当前用户的技能目录即可跨项目使用。
+
+```sh
+mkdir -p ~/.agents/skills
+git clone https://github.com/kdjs42/proofleaf.git ~/.agents/skills/proofleaf
+```
+
+新建对话，输入「请用 $proofleaf 排版这份讲义，交付 PDF 和源文件」。安装后可离线读取模板，编译仍需下列依赖。请将自己的文档保存在安装目录之外。使用上述方式安装后，可运行 `git -C ~/.agents/skills/proofleaf pull --ff-only` 更新。
+
 ## 开始使用
 
 安装完整 TeX Live。将 `main.tex` 和 `proofleaf.tex` 放在同一目录，编辑标题与正文。模板已包含文档类。使用 Python 3 运行
