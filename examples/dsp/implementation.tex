@@ -26,7 +26,6 @@
 \lstinputlisting[language=Python]{moving.py}
 \end{CodeBlock}
 \CodeRef{pythonmean}返回 $N-M+1$ 个数。第一个输出对应原序列的时刻 $M-1$。若要把输出与输入画在同一条时间轴上，需保留这一偏移。
-\clearpage
 \Topic{怎样判断滤波器是否正常工作}
 先选能直接算出答案的输入，再核对输出长度与每个样本。下列检查均采用完整窗口，不在序列两端补零。
 \begin{CodeSnippet}

@@ -94,12 +94,14 @@
 \newcommand\DocAuthor{}
 \newcommand\DocDate{}
 \newif\ifcoverpage
+\coverpagetrue
 \newif\ifcontentspage
 
 \newcommand\SetSubtitle[1]{\renewcommand\DocSubtitle{#1}}
 \newcommand\SetAuthor[1]{\renewcommand\DocAuthor{#1}}
 \newcommand\SetDate[1]{\renewcommand\DocDate{#1}}
 \newcommand\ShowCover{\coverpagetrue}
+\newcommand\HideCover{\coverpagefalse}
 \newcommand\ShowContents{\contentspagetrue}
 \newcommand\DocName{}
 \newcommand\SetTitle[1]{\renewcommand\DocName{#1}}
@@ -112,14 +114,17 @@
  \ifdefempty{\DocSubtitle}{}{\vspace{5pt}{\fontsize{15}{21}\selectfont\DocSubtitle\par}}
  \ifboolexpr{test {\ifdefempty{\DocAuthor}} and test {\ifdefempty{\DocDate}}}{}{\vspace{6pt}{\small\Byline\par}}
  \endgroup\par\vspace{12pt}}
-% Optional cover layout.
+% A simple title page, independent of the table of contents.
 \newcommand\PrintCover{%
- \thispagestyle{empty}\vspace*{.19\textheight}
- \noindent{\fontsize{34}{45}\selectfont\bfseries\DocName\par}
- \ifdefempty{\DocSubtitle}{}{\vspace{12pt}\noindent{\fontsize{18}{25}\selectfont\DocSubtitle\par}}
- \vspace{20pt}\noindent\rule{30mm}{.8pt}\par
- \ifdefempty{\DocAuthor}{}{\vspace{15pt}\noindent{\fontsize{14}{21}\selectfont\DocAuthor\par}}
- \vfill\ifdefempty{\DocDate}{}{\noindent\DocDate\par}\vspace*{12mm}\clearpage}
+ \thispagestyle{empty}%
+ \begingroup\centering
+ \vspace*{.25\textheight}%
+ {\fontsize{34}{47}\selectfont\bfseries\DocName\par}%
+ \ifdefempty{\DocSubtitle}{}{\vspace{7mm}{\fontsize{15}{23}\selectfont\DocSubtitle\par}}%
+ \vfill
+ \ifdefempty{\DocAuthor}{}{{\fontsize{11}{14}\selectfont\DocAuthor\par}}%
+ \ifdefempty{\DocDate}{}{{\fontsize{10}{16}\selectfont\DocDate\par}}%
+ \vspace*{24mm}\par\endgroup\clearpage}
 % Preserve natural box metrics, size and baseline spacing.
 \DeclareRobustCommand\AlignedNumber[2]{\raisebox{#1}[\height][\depth]{#2}}
 \DeclareRobustCommand\TOCnumber[1]{\AlignedNumber{\digitshift}{{\mdseries\upshape\HeadingRoman #1}}}
@@ -203,7 +208,7 @@
  \ifcoverpage\renewcommand\thepage{cover}\PrintCover\fi
  \ifcontentspage\pagenumbering{roman}\PrintContents\fi
  \pagenumbering{arabic}\pagestyle{running}
- \ifcoverpage\else\PrintTitle\fi}
+ \ifcoverpage\else\ifcontentspage\else\PrintTitle\fi\fi}
 \setcounter{chapterid}{0}
 \newcounter{topic}[chapterid]
 \NewDocumentCommand\Chapter{O{} m}{%
