@@ -169,17 +169,23 @@
 
  
 \usepackage{lastpage,needspace}
-% Chapters always start after a clearpage. Carry a chapter id in each section
-% mark so an introduction cannot inherit the previous chapter's last topic.
+% In continuous mode one page may contain several chapters. Capture
+% the chapter number with each topic, before the counters advance.
+\NewMarkClass{running-chapter}
 \NewMarkClass{running-topic}
-\newcommand\RunningChapter{}
+\newcommand\PLChapterHeader[1]{%
+ \ifcsdef{PLchapter@#1}{第\hspace{.25em}\AlignedNumber{-.35pt}{#1}\hspace{.25em}章\quad\csuse{PLchapter@#1}}{}}
+\newcommand\RunningChapter{\PLChapterHeader{\FirstMark{running-chapter}}}
 \protected\def\RunningTopic#1#2#3{%
- \ifnum#1=\value{chapterid}\relax
- \AlignedNumber{-.35pt}{#1.#2}\quad #3\fi}
+ \IfMarksEqualTF{running-topic}{top}{first}
+   {\ifnum#1=\numexpr0\FirstMark{running-chapter}\relax
+      \AlignedNumber{-.35pt}{#1.#2}\quad #3\fi}
+   {\PLChapterHeader{#1}\hfill\AlignedNumber{-.35pt}{#1.#2}\quad #3}}
 \newcommand\TopicMark[1]{%
  \vadjust{\InsertMark{running-topic}{\RunningTopic{\arabic{chapterid}}{\arabic{topic}}{#1}}}}
 \newcommand\HeaderPair{%
- \small\RunningChapter\hfill\FirstMark{running-topic}}
+ \small\IfMarksEqualTF{running-topic}{top}{first}{\RunningChapter\hfill}{}%
+ \FirstMark{running-topic}}
 \newcommand\FooterMode{center}
 \newcommand\SetFooter[1]{\renewcommand\FooterMode{#1}}
 \newcommand\BodyFooter{%
@@ -211,12 +217,21 @@
  \ifcoverpage\else\ifcontentspage\else\PrintTitle\fi\fi}
 \setcounter{chapterid}{0}
 \newcounter{topic}[chapterid]
+\newif\ifPLchapterbreak
+\PLchapterbreaktrue
+\newcommand\SetChapterBreak[1]{%
+ \ifstrequal{#1}{page}{\PLchapterbreaktrue}{%
+ \ifstrequal{#1}{continuous}{\PLchapterbreakfalse}{%
+ \PackageError{proofleaf}{Unknown chapter break mode '#1'}{Use page or continuous.}}}}
 \NewDocumentCommand\Chapter{O{} m}{%
- \ifnum\value{chapterid}>0\clearpage\fi
+ \ifnum\value{chapterid}>0\relax
+   \ifPLchapterbreak\clearpage
+   \else\par\Needspace{142pt}\addvspace{21pt}\fi
+ \fi
  \stepcounter{chapterid}\thispagestyle{running}
- \renewcommand\RunningChapter{第\hspace{.25em}\AlignedNumber{-.35pt}{\arabic{chapterid}}\hspace{.25em}章\quad\IfBlankTF{#1}{#2}{#1}}
+ \csgdef{PLchapter@\arabic{chapterid}}{\IfBlankTF{#1}{#2}{#1}}%
  \par\phantomsection\addcontentsline{toc}{section}{\texorpdfstring{第\hspace{.278em}\protect\TOCnumber{\arabic{chapterid}}\hspace{.278em}章\quad #2}{第 \arabic{chapterid} 章 #2}}
- \noindent{\fontsize{20}{26}\selectfont\bfseries 第\hspace{.25em}\HeadingNumber{1}{\arabic{chapterid}}\hspace{.25em}章\quad #2\par}\nobreak}
+ \noindent{\fontsize{20}{26}\selectfont\bfseries 第\hspace{.25em}\HeadingNumber{1}{\arabic{chapterid}}\hspace{.25em}章\quad #2\vadjust{\InsertMark{running-chapter}{\arabic{chapterid}}}\par}\nobreak}
 \NewDocumentCommand\Topic{O{} m}{%
  \par\Needspace{84pt}\addvspace{13pt}\stepcounter{topic}\phantomsection
  \addcontentsline{toc}{subsection}{\protect\numberline{\protect\TOCnumber{\arabic{chapterid}.\arabic{topic}}}#2}
